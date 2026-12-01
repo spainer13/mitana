@@ -83,7 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const deliveryFee = restaurant?.deliveryFee ?? 0;
   // The promo discounts the food only, not delivery or the tip.
   const discount = promoApplied ? (subtotal * PROMO_PERCENT) / 100 : 0;
-  const total = subtotal - discount + deliveryFee;
+  const total = subtotal - discount + deliveryFee + tip;
 
   function applyPromo(code: string): boolean {
     const valid = code.trim().toUpperCase() === PROMO_CODE;
