@@ -123,11 +123,11 @@ export default function HomeScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.list}
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <RestaurantCard
             restaurant={item}
             isFavorite={isFavorite(item.id)}
-            onToggleFavorite={() => toggleFavorite(RESTAURANTS[index].id)}
+            onToggleFavorite={() => toggleFavorite(item.id)}
             onPress={() => router.push({ pathname: '/restaurant/[id]', params: { id: item.id } })}
           />
         )}
