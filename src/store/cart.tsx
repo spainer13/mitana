@@ -110,7 +110,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart((previous) => {
       const lines = previous.lines
         .map((line) => (line.item.id === itemId ? { ...line, quantity: line.quantity - 1 } : line))
-        .filter((line) => line.quantity >= 0);
+        .filter((line) => line.quantity > 0);
       return lines.length === 0 ? EMPTY_CART : { ...previous, lines };
     });
   }
