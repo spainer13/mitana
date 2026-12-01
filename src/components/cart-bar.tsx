@@ -19,7 +19,7 @@ export function CartBar() {
         accessibilityRole="button"
         style={({ pressed }) => [styles.bar, pressed && styles.pressed]}>
         <View style={styles.count}>
-          <Text style={styles.countText}>{cart.lines.length}</Text>
+          <Text style={styles.countText}>{cart.itemCount}</Text>
         </View>
         <Text style={styles.label}>კალათის ნახვა</Text>
         <Text style={styles.total}>{formatPrice(cart.subtotal)}</Text>
