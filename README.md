@@ -1,56 +1,62 @@
-# Welcome to your Expo app 👋
+# მიტანა 🛵
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+საჭმლის მიტანის მობილური აპლიკაცია, ალტე უნივერსიტეტის ლექციაზე გაკეთებული.
+A food delivery mobile app built during a lecture at Alte University.
 
-## Get started
+**Stack:** Expo (React Native) + TypeScript + Expo Router
 
-1. Install dependencies
+## რას აკეთებს / Features
 
-   ```bash
-   npm install
-   ```
+- **მთავარი გვერდი:** მიწოდების მისამართი, ძებნა (რესტორანი ან კერძი), კატეგორიები, რესტორნების სია
+- **რესტორნის მენიუ:** კატეგორიებად დაყოფილი კერძები, „+“ ღილაკი და რაოდენობის შეცვლა
+- **კალათა:** რაოდენობა, ჯამი, მიწოდების საფასური, შეკვეთის გაფორმება
+- **შეკვეთის სტატუსი:** სავარაუდო დრო და სტატუსი, რომელიც თავისით იცვლება
+  (მიღებულია → მზადდება → კურიერი გზაშია → მიტანილია)
 
-2. Start the app
+მონაცემები სადემონსტრაციოა (`src/data/restaurants.ts`), სერვერი არ სჭირდება.
+The data is demo data, so the app works offline.
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## გაშვება / Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+შემდეგ დააჭირე `i`-ს iOS სიმულატორისთვის, ან დაასკანერე QR კოდი ტელეფონის **Expo Go** აპით.
+Then press `i` for the iOS simulator, or scan the QR code with the **Expo Go** app on your phone.
 
-### Other setup steps
+## შემოწმება / Checks
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx tsc --noEmit   # typecheck
+npx expo lint      # lint
+```
 
-## Learn more
+GitHub-ზე იგივე შემოწმებები ავტომატურად ეშვება ყოველ push-ზე (`.github/workflows/ci.yml`).
+GitHub runs the same checks on every push.
 
-To learn more about developing your project with Expo, look at the following resources:
+## პროექტის სტრუქტურა / Structure
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+src/
+  app/                 ეკრანები (Expo Router: ყოველი ფაილი = ეკრანი)
+    _layout.tsx        ნავიგაცია + კალათის Provider
+    index.tsx          მთავარი
+    restaurant/[id].tsx  რესტორნის მენიუ
+    cart.tsx           კალათა
+    order.tsx          შეკვეთის სტატუსი
+  components/          განმეორებადი UI ნაწილები
+  data/restaurants.ts  რესტორნები და მენიუები
+  store/cart.tsx       კალათა და შეკვეთა (React Context)
+  theme.ts             ფერები და ფორმატირება
+```
 
-## Join the community
+## დიზაინის რეფერენსები / Design references (Mobbin)
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| ეკრანი | რეფერენსები |
+|---|---|
+| მთავარი | [Glovo](https://mobbin.com/screens/1dbb990b-4170-45a9-81ba-fcc17bf6dcd5), [talabat](https://mobbin.com/screens/eeb16f11-d51e-4833-9ae2-2b50a4794531), [Wolt](https://mobbin.com/screens/8e1ce034-c9df-458f-90f0-3f33a0eb7628) |
+| მენიუ | [Glovo](https://mobbin.com/screens/9c340aa3-bd9a-42b4-bc64-33d9e21310d2), [Subway](https://mobbin.com/screens/a872fcd4-407a-4382-94ee-044fbdae8cc0) |
+| კალათა | [Glovo](https://mobbin.com/screens/eead2c3d-8190-4c42-9494-b7567b6c8bfa), [Swiggy](https://mobbin.com/screens/3d8572b1-bbc6-4422-b938-f96e7c5c2556) |
+| შეკვეთის სტატუსი | [DoorDash](https://mobbin.com/screens/dd74faad-8199-4e5b-b026-ed29f63336b9), [talabat](https://mobbin.com/screens/06aced2d-ab5a-4169-b943-823630279351), [Blue Apron](https://mobbin.com/screens/d1a35bd9-27c7-4dde-b80f-c96699e5a286) |
