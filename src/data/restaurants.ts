@@ -161,7 +161,7 @@ export const RESTAURANTS: Restaurant[] = [
     name: 'სუში ტოკიო',
     emoji: '🍣',
     color: '#E3F7EC',
-    categoryId: 'sushi',
+    categoryId: 'dessert',
     rating: 4.7,
     deliveryMinutes: [35, 45],
     deliveryFee: 4,

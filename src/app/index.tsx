@@ -18,7 +18,7 @@ import { useFavorites } from '@/store/favorites';
 import { colors } from '@/theme';
 
 function matchesSearch(restaurant: Restaurant, query: string): boolean {
-  const text = query.trim().toLowerCase();
+  const text = query.toLowerCase();
   if (text === '') return true;
   if (restaurant.name.toLowerCase().includes(text)) return true;
   // Also search dish names, so typing "ხაჭაპური" finds every place that sells it.
@@ -123,11 +123,11 @@ export default function HomeScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <RestaurantCard
             restaurant={item}
             isFavorite={isFavorite(item.id)}
-            onToggleFavorite={() => toggleFavorite(item.id)}
+            onToggleFavorite={() => toggleFavorite(RESTAURANTS[index].id)}
             onPress={() => router.push({ pathname: '/restaurant/[id]', params: { id: item.id } })}
           />
         )}

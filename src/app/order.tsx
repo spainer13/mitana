@@ -33,7 +33,7 @@ export default function OrderScreen() {
   const step = orderStep(activeOrder, now);
   const delivered = step === ORDER_STEPS.length - 1;
   const [from, to] = restaurant?.deliveryMinutes ?? [30, 40];
-  const eta = `${formatTime(activeOrder.placedAt + from * MINUTE_MS)}–${formatTime(activeOrder.placedAt + to * MINUTE_MS)}`;
+  const eta = `${formatTime(now + from * MINUTE_MS)}–${formatTime(now + to * MINUTE_MS)}`;
 
   return (
     <View style={styles.screen}>
