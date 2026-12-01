@@ -99,12 +99,24 @@ export default function OrderScreen() {
               <Text style={styles.detailsItem}>{formatPrice(item.price * quantity)}</Text>
             </View>
           ))}
+          {activeOrder.discount > 0 && (
+            <View style={styles.detailsRow}>
+              <Text style={styles.detailsMuted}>ფასდაკლება</Text>
+              <Text style={styles.detailsMuted}>−{formatPrice(activeOrder.discount)}</Text>
+            </View>
+          )}
           <View style={styles.detailsRow}>
             <Text style={styles.detailsMuted}>მიწოდება</Text>
             <Text style={styles.detailsMuted}>
               {activeOrder.deliveryFee === 0 ? 'უფასო' : formatPrice(activeOrder.deliveryFee)}
             </Text>
           </View>
+          {activeOrder.tip > 0 && (
+            <View style={styles.detailsRow}>
+              <Text style={styles.detailsMuted}>ჩაის ფული</Text>
+              <Text style={styles.detailsMuted}>{formatPrice(activeOrder.tip)}</Text>
+            </View>
+          )}
           <View style={[styles.detailsRow, styles.detailsTotal]}>
             <Text style={styles.detailsTotalText}>სულ</Text>
             <Text style={styles.detailsTotalText}>{formatPrice(activeOrder.total)}</Text>

@@ -12,9 +12,15 @@ export type Order = {
   restaurantId: string;
   lines: CartLine[];
   deliveryFee: number;
+  discount: number;
+  tip: number;
   total: number;
   placedAt: number;
 };
+
+export const PROMO_CODE = 'ALTE10';
+export const PROMO_PERCENT = 10;
+export const TIP_OPTIONS = [0, 1, 2, 5];
 
 export const ORDER_STEPS = [
   { emoji: '📝', title: 'შეკვეთა მიღებულია', description: 'რესტორანმა მიიღო შენი შეკვეთა' },
@@ -43,7 +49,13 @@ type CartContextValue = {
   itemCount: number;
   subtotal: number;
   deliveryFee: number;
+  discount: number;
+  tip: number;
   total: number;
+  promoApplied: boolean;
+  /** Returns true when the code is valid and the discount is applied. */
+  applyPromo: (code: string) => boolean;
+  setTip: (amount: number) => void;
   quantityOf: (itemId: string) => number;
   /** Adds one item. Items from another restaurant start a new cart. */
   add: (restaurantId: string, item: MenuItem) => void;
@@ -62,12 +74,22 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartState>(EMPTY_CART);
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
+  const [promoApplied, setPromoApplied] = useState(false);
+  const [tip, setTip] = useState(0);
 
   const restaurant = getRestaurant(cart.restaurantId ?? undefined) ?? null;
   const itemCount = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = cart.lines.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
   const deliveryFee = restaurant?.deliveryFee ?? 0;
-  const total = subtotal + deliveryFee;
+  // The promo discounts the food only, not delivery or the tip.
+  const discount = promoApplied ? (subtotal * PROMO_PERCENT) / 100 : 0;
+  const total = subtotal - discount + deliveryFee + tip;
+
+  function applyPromo(code: string): boolean {
+    const valid = code.trim().toUpperCase() === PROMO_CODE;
+    setPromoApplied(valid);
+    return valid;
+  }
 
   function add(restaurantId: string, item: MenuItem) {
     setCart((previous) => {
@@ -104,10 +126,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       restaurantId: restaurant.id,
       lines: cart.lines,
       deliveryFee,
+      discount,
+      tip,
       total,
       placedAt: Date.now(),
     });
     setCart(EMPTY_CART);
+    setPromoApplied(false);
+    setTip(0);
   }
 
   const value: CartContextValue = {
@@ -116,7 +142,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     itemCount,
     subtotal,
     deliveryFee,
+    discount,
+    tip,
     total,
+    promoApplied,
+    applyPromo,
+    setTip,
     quantityOf,
     add,
     remove,

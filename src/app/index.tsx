@@ -5,9 +5,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CartBar } from '@/components/cart-bar';
 import { RestaurantCard } from '@/components/restaurant-card';
-import { ALL_CATEGORY_ID, CATEGORIES, RESTAURANTS, type Restaurant } from '@/data/restaurants';
+import {
+  ALL_CATEGORY_ID,
+  CATEGORIES,
+  FAVORITES_CATEGORY_ID,
+  RESTAURANTS,
+  type Restaurant,
+} from '@/data/restaurants';
 import { useNow } from '@/hooks/use-now';
 import { ORDER_STEPS, orderStep, useCart } from '@/store/cart';
+import { useFavorites } from '@/store/favorites';
 import { colors } from '@/theme';
 
 function matchesSearch(restaurant: Restaurant, query: string): boolean {
@@ -23,14 +30,19 @@ function matchesSearch(restaurant: Restaurant, query: string): boolean {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { activeOrder } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const now = useNow(2000);
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState(ALL_CATEGORY_ID);
 
+  function matchesCategory(restaurant: Restaurant): boolean {
+    if (categoryId === ALL_CATEGORY_ID) return true;
+    if (categoryId === FAVORITES_CATEGORY_ID) return isFavorite(restaurant.id);
+    return restaurant.categoryId === categoryId;
+  }
+
   const restaurants = RESTAURANTS.filter(
-    (restaurant) =>
-      (categoryId === ALL_CATEGORY_ID || restaurant.categoryId === categoryId) &&
-      matchesSearch(restaurant, query),
+    (restaurant) => matchesCategory(restaurant) && matchesSearch(restaurant, query),
   );
 
   const step = activeOrder ? orderStep(activeOrder, now) : 0;
@@ -114,14 +126,24 @@ export default function HomeScreen() {
         renderItem={({ item }) => (
           <RestaurantCard
             restaurant={item}
+            isFavorite={isFavorite(item.id)}
+            onToggleFavorite={() => toggleFavorite(item.id)}
             onPress={() => router.push({ pathname: '/restaurant/[id]', params: { id: item.id } })}
           />
         )}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🤷</Text>
-            <Text style={styles.emptyText}>ვერაფერი მოიძებნა</Text>
-          </View>
+          categoryId === FAVORITES_CATEGORY_ID && query.trim() === '' ? (
+            <View style={styles.empty}>
+              <Text style={styles.emptyEmoji}>🤍</Text>
+              <Text style={styles.emptyText}>ჯერ რჩეული არ გაქვს</Text>
+              <Text style={styles.emptyHint}>დააჭირე გულს რესტორნის ბარათზე</Text>
+            </View>
+          ) : (
+            <View style={styles.empty}>
+              <Text style={styles.emptyEmoji}>🤷</Text>
+              <Text style={styles.emptyText}>ვერაფერი მოიძებნა</Text>
+            </View>
+          )
         }
       />
       <CartBar />
@@ -265,6 +287,10 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
+    color: colors.muted,
+  },
+  emptyHint: {
+    fontSize: 14,
     color: colors.muted,
   },
 });

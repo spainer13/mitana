@@ -1,14 +1,22 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { QuantityStepper } from '@/components/quantity-stepper';
-import { useCart } from '@/store/cart';
+import { PROMO_PERCENT, TIP_OPTIONS, useCart } from '@/store/cart';
 import { colors, formatPrice } from '@/theme';
 
 export default function CartScreen() {
   const cart = useCart();
   const insets = useSafeAreaInsets();
+  const [promoInput, setPromoInput] = useState('');
+  const [promoError, setPromoError] = useState(false);
+
+  const handleApplyPromo = () => {
+    const valid = cart.applyPromo(promoInput);
+    setPromoError(!valid);
+  };
 
   const restaurant = cart.restaurant;
 
@@ -59,18 +67,78 @@ export default function CartScreen() {
           <Text style={styles.addMoreText}>+ დაამატე კიდევ</Text>
         </Pressable>
 
+        <Text style={styles.blockTitle}>პრომოკოდი</Text>
+        {cart.promoApplied ? (
+          <Text style={styles.promoSuccess}>✓ პრომოკოდი გააქტიურდა: −{PROMO_PERCENT}%</Text>
+        ) : (
+          <>
+            <View style={styles.promoRow}>
+              <TextInput
+                value={promoInput}
+                onChangeText={(text) => {
+                  setPromoInput(text);
+                  setPromoError(false);
+                }}
+                placeholder="მაგ. ALTE10"
+                placeholderTextColor={colors.muted}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                style={styles.promoInput}
+                onSubmitEditing={handleApplyPromo}
+              />
+              <Pressable onPress={handleApplyPromo} style={styles.promoButton}>
+                <Text style={styles.promoButtonText}>გამოყენება</Text>
+              </Pressable>
+            </View>
+            {promoError && <Text style={styles.promoError}>პრომოკოდი არასწორია</Text>}
+          </>
+        )}
+
+        <Text style={styles.blockTitle}>ჩაის ფული კურიერს</Text>
+        <View style={styles.tipRow}>
+          {TIP_OPTIONS.map((amount) => {
+            const selected = cart.tip === amount;
+            return (
+              <Pressable
+                key={amount}
+                onPress={() => cart.setTip(amount)}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                style={[styles.tipChip, selected && styles.tipChipSelected]}>
+                <Text style={[styles.tipText, selected && styles.tipTextSelected]}>
+                  {amount === 0 ? 'არა' : `${amount} ₾`}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         <View style={styles.summary}>
           <Text style={styles.summaryTitle}>გადახდის დეტალები</Text>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>პროდუქტები</Text>
             <Text style={styles.summaryValue}>{formatPrice(cart.subtotal)}</Text>
           </View>
+          {cart.discount > 0 && (
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>ფასდაკლება</Text>
+              <Text style={[styles.summaryValue, styles.discountValue]}>
+                −{formatPrice(cart.discount)}
+              </Text>
+            </View>
+          )}
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>მიწოდება</Text>
             <Text style={styles.summaryValue}>
               {cart.deliveryFee === 0 ? 'უფასო' : formatPrice(cart.deliveryFee)}
             </Text>
           </View>
+          {cart.tip > 0 && (
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>ჩაის ფული</Text>
+              <Text style={styles.summaryValue}>{formatPrice(cart.tip)}</Text>
+            </View>
+          )}
           <View style={[styles.summaryRow, styles.totalRow]}>
             <Text style={styles.totalLabel}>სულ</Text>
             <Text style={styles.totalValue}>{formatPrice(cart.total)}</Text>
@@ -150,6 +218,75 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: colors.text,
+  },
+  blockTitle: {
+    marginTop: 28,
+    marginBottom: 10,
+    fontSize: 18,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  promoRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  promoInput: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: colors.text,
+  },
+  promoButton: {
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: colors.text,
+  },
+  promoButtonText: {
+    color: colors.white,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  promoError: {
+    marginTop: 6,
+    fontSize: 14,
+    color: '#D92D20',
+  },
+  promoSuccess: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.success,
+  },
+  tipRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  tipChip: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  tipChipSelected: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+  },
+  tipText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  tipTextSelected: {
+    color: colors.primary,
+  },
+  discountValue: {
+    color: colors.success,
   },
   summary: {
     marginTop: 28,

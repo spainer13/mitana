@@ -5,10 +5,12 @@ import { colors } from '@/theme';
 
 type Props = {
   restaurant: Restaurant;
+  isFavorite: boolean;
   onPress: () => void;
+  onToggleFavorite: () => void;
 };
 
-export function RestaurantCard({ restaurant, onPress }: Props) {
+export function RestaurantCard({ restaurant, isFavorite, onPress, onToggleFavorite }: Props) {
   const [from, to] = restaurant.deliveryMinutes;
 
   return (
@@ -18,6 +20,14 @@ export function RestaurantCard({ restaurant, onPress }: Props) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={[styles.hero, { backgroundColor: restaurant.color }]}>
         <Text style={styles.heroEmoji}>{restaurant.emoji}</Text>
+        <Pressable
+          onPress={onToggleFavorite}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={isFavorite ? 'რჩეულებიდან წაშლა' : 'რჩეულებში დამატება'}
+          style={styles.heart}>
+          <Text style={styles.heartText}>{isFavorite ? '❤️' : '🤍'}</Text>
+        </Pressable>
         <View style={styles.timeBadge}>
           <Text style={styles.timeText}>
             {from}–{to} წთ
@@ -50,6 +60,20 @@ const styles = StyleSheet.create({
   },
   heroEmoji: {
     fontSize: 72,
+  },
+  heart: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heartText: {
+    fontSize: 18,
   },
   timeBadge: {
     position: 'absolute',

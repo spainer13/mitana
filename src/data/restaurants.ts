@@ -34,9 +34,11 @@ export type Category = {
 };
 
 export const ALL_CATEGORY_ID = 'all';
+export const FAVORITES_CATEGORY_ID = 'favorites';
 
 export const CATEGORIES: Category[] = [
   { id: ALL_CATEGORY_ID, label: 'ყველა', emoji: '🍽️' },
+  { id: FAVORITES_CATEGORY_ID, label: 'რჩეულები', emoji: '❤️' },
   { id: 'georgian', label: 'ქართული', emoji: '🥟' },
   { id: 'pizza', label: 'პიცა', emoji: '🍕' },
   { id: 'burger', label: 'ბურგერი', emoji: '🍔' },
