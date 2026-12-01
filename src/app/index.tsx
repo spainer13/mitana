@@ -18,7 +18,7 @@ import { useFavorites } from '@/store/favorites';
 import { colors } from '@/theme';
 
 function matchesSearch(restaurant: Restaurant, query: string): boolean {
-  const text = query.toLowerCase();
+  const text = query.trim().toLowerCase();
   if (text === '') return true;
   if (restaurant.name.toLowerCase().includes(text)) return true;
   // Also search dish names, so typing "ხაჭაპური" finds every place that sells it.
